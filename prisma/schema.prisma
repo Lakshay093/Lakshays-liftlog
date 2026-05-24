@@ -1,0 +1,115 @@
+// Prisma Schema for Lakshay LiftLog
+// Supports SQLite (dev) and PostgreSQL (prod) via DATABASE_URL env var
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model WorkoutDay {
+  id              String            @id @default(cuid())
+  date            DateTime          @unique
+  totalCalories   Float?
+  protein         Float?
+  carbs           Float?
+  fats            Float?
+  waterIntake     Float?
+  bodyWeight      Float?
+  workoutDuration Int?              // in minutes
+  mood            String?           // "great" | "good" | "okay" | "tired" | "bad"
+  energyLevel     Int?              // 1-5
+  isRestDay       Boolean           @default(false)
+  notes           String?
+  dietNotes       String?
+  workoutExercises WorkoutExercise[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+model Exercise {
+  id               String            @id @default(cuid())
+  name             String
+  muscleGroup      String
+  equipment        String?
+  defaultSets      Int               @default(3)
+  defaultReps      Int               @default(10)
+  instructions     String?
+  isCustom         Boolean           @default(false)
+  workoutExercises WorkoutExercise[]
+  progressRecords  ProgressRecord[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model WorkoutExercise {
+  id          String       @id @default(cuid())
+  workoutDay  WorkoutDay   @relation(fields: [workoutDayId], references: [id], onDelete: Cascade)
+  workoutDayId String
+  exercise    Exercise     @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  exerciseId  String
+  notes       String?
+  order       Int          @default(0)
+  sets        WorkoutSet[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model WorkoutSet {
+  id                String          @id @default(cuid())
+  workoutExercise   WorkoutExercise @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+  workoutExerciseId String
+  setNumber         Int
+  weight            Float           @default(0)
+  reps              Int             @default(0)
+  restTime          Int?            // seconds
+  completed         Boolean         @default(true)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+model ProgressRecord {
+  id                String   @id @default(cuid())
+  exercise          Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  exerciseId        String
+  date              DateTime
+  maxWeight         Float    @default(0)
+  totalVolume       Float    @default(0)
+  bestReps          Int      @default(0)
+  estimatedOneRepMax Float   @default(0)
+  isPersonalRecord  Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Goal {
+  id              String   @id @default(cuid())
+  title           String
+  description     String?
+  targetValue     Float?
+  currentValue    Float?
+  unit            String?
+  category        String   // "weight" | "calories" | "volume" | "streak" | "custom"
+  deadline        DateTime?
+  achieved        Boolean  @default(false)
+  achievedAt      DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model DietPlan {
+  id               String   @id @default(cuid())
+  mode             String   // "bulking" | "cutting" | "maintenance"
+  targetCalories   Float
+  targetProtein    Float
+  targetCarbs      Float
+  targetFats       Float
+  workoutSplit     String?  // JSON string for split schedule
+  notes            String?
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

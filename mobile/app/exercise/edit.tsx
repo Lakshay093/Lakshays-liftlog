@@ -9,7 +9,6 @@ import {
   Hint,
   Row,
   Screen,
-  Section,
   confirm,
   useBook,
   logPath,

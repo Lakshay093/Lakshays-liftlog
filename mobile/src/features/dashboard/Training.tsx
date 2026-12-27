@@ -7,7 +7,6 @@ import {
   History,
   ChartSpline,
   Pencil,
-  Plus,
 } from "lucide-react-native";
 import { router } from "expo-router";
 import { Rec, display } from "../../services/analytics";

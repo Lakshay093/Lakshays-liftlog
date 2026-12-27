@@ -1,5 +1,5 @@
 import { Book, Routine } from "../../types/model";
-import { iso, date, distance } from "../../utils/date";
+import { date, distance } from "../../utils/date";
 export function template(b: Book, r: Routine) {
   return {
     routine: r.id,

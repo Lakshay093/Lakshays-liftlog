@@ -8,7 +8,6 @@ import {
   Metrics,
   Row,
   Section,
-  T,
   Hint,
   useBook,
   logPath,

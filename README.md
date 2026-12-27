@@ -1,5 +1,9 @@
 # ⚡ Lakshays Liftlog
 
+**Android and iOS** · [Lakshay’s LiftLog](mobile/README.md) includes private setup, installation, data migration and build instructions. [Verification report](mobile/VERIFICATION.md)
+
+## Original web application
+
 > **Track every rep. Build every week. Progress without guesswork.**
 
 An ultra-premium, full-stack personal gym progressive overload tracker and nutrition diary designed specifically for **one user** (no authentication, registration, or roles required). Built with a state-of-the-art dark glassmorphism design, responsive layouts, automated 1-Rep-Max calculation, streak tracking, smart analytics, and instant data portability.

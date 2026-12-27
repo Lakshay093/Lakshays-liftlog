@@ -113,7 +113,7 @@ export function preview(
     );
   if (index[0] < 0 || (index[1] < 0 && index[7] < 0))
     throw Error("Expected Date and Exercise or Body Weight columns.");
-  const skipped = headers.filter((x, i) => !index.includes(i)),
+  const skipped = headers.filter((_, i) => !index.includes(i)),
     b = bookSchema.parse(source),
     errors: string[] = [],
     samples: string[] = [];

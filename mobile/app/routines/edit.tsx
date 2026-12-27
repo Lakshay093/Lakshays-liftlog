@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { randomUUID } from "expo-crypto";
-import { Alert, View } from "react-native";
+import { Alert } from "react-native";
 import { ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react-native";
 import {
   Button,

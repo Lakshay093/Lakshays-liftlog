@@ -15,7 +15,7 @@ import {
   progressPath,
 } from "@/components/ui";
 export default function Pick() {
-  const { b, c, a } = useBook(),
+  const { b, c } = useBook(),
     { mode } = useLocalSearchParams<{ mode: string }>(),
     [q, search] = useState("");
   const list = b.exercises

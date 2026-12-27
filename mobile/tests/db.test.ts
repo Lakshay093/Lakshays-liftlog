@@ -1,3 +1,11 @@
+import { bookSchema, saveEntry } from "../src/types/model";
+import { preview } from "../src/services/backup";
+import { analyze } from "../src/services/analytics";
+import {
+  acknowledge,
+  enqueue,
+  Cache,
+} from "../src/services/synchronization/queue";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
@@ -49,7 +57,7 @@ test("Postgres enforces registration, RLS, atomic writes and replay protection",
           weekly_goal: 3,
           theme: "Dark",
           weight_unit: "kg",
-          preferences: {},
+          preferences: initial.user_preferences[0].preferences,
         },
       ],
     },
@@ -87,6 +95,52 @@ test("Postgres enforces registration, RLS, atomic writes and replay protection",
       .revision,
     token,
   );
+  const fetchBook = async () =>
+    (await db.query<any>("select read_liftlog(null) as data")).rows[0].data;
+  const snapshot = await fetchBook();
+  let cache: Cache = {
+    book: bookSchema.parse(snapshot),
+    revision: snapshot.revision,
+    queue: [],
+    last: "",
+  };
+  cache = enqueue(
+    cache,
+    (b) => {
+      const incoming = preview(
+        "Date,Exercise,Muscle Group,Set No.,Weight (kg),Reps,Body Weight (kg)\n2025-01-01,Bench Press,Chest,1,75,6,70\n2025-01-01,Bench Press,Chest,2,80,5,70",
+        b,
+        randomUUID,
+      );
+      Object.assign(b, incoming.book);
+    },
+    randomUUID(),
+  );
+  cache = enqueue(
+    cache,
+    (b) => {
+      b.set_logs[0].reps = 8;
+    },
+    randomUUID(),
+  );
+  cache = JSON.parse(JSON.stringify(cache));
+  while (cache.queue.length) {
+    const job = cache.queue[0];
+    assert.deepEqual(await send(cache.revision, job.token, job.changes), {
+      result: "ok",
+    });
+    cache = acknowledge(cache, job.token);
+  }
+  const stored = bookSchema.parse(await fetchBook());
+  assert.equal(analyze(stored).valid[0].volume, 1000);
+  assert.equal(stored.body_weight_logs.length, 1);
+  const deletion = enqueue(
+    cache,
+    (b) => saveEntry(b, b.exercise_logs[0], []),
+    randomUUID(),
+  ).queue[0];
+  await send(cache.revision, deletion.token, deletion.changes);
+  assert.equal((await fetchBook()).set_logs.length, 0);
   await db.exec(`set test.uid='${other}'`);
   assert.equal(
     (await db.query("select * from user_preferences")).rows.length,

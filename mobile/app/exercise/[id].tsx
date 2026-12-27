@@ -20,7 +20,6 @@ import {
   Icon,
   Row,
   Screen,
-  Section,
   T,
   confirm,
   styles,

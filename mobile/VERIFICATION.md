@@ -13,6 +13,14 @@
 | Live data | No verified owner, exercise logs, set logs or weigh-ins at verification time. No personal CSV was imported. |
 | Advisors | Private owner table intentionally has no client policies. Unused index notices are expected on the new database. |
 
+## Android artifact
+
+EAS completed the internal APK profile from `dd69392`. The downloaded artifact contains the Android manifest, DEX bytecode, packaged Hermes bundle, arm64 Hermes runtime, project URL and public Supabase configuration. Android's apksig verifier reported a valid v2 signature and one signer. The file is 82,693,164 bytes.
+
+SHA-256 is `a1f6b80dfafe6d2ac0bc45854aa8b0033809d48ded236b6ecf2d8ae4c6534b76`.
+
+The subsequent source cleanup removed unused imports and enabled stricter compiler diagnostics. Tests, docs and the verification report were expanded. Android and iOS bundle exports and the automated suite passed again. No AAB or iPhone installer was generated.
+
 ## Automated coverage
 
 - Seed shape, program alternation, custom routines, empty history, both workout set and repetition totals.

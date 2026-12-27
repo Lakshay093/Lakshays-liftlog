@@ -1,0 +1,3 @@
+-- Starter templates are installed by the starter migration on first verification.
+-- For a NEW local project only, configure your address in SQL before signup.
+-- insert into lift_private.owner(email) values (lower('your-address@example.org'));

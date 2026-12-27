@@ -1,0 +1,7 @@
+project_id = "liftlog"
+[auth]
+enable_signup = true
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+# Only the pre-authorized address can register. Enforced by the auth.users trigger.
